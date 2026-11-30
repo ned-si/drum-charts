@@ -12,6 +12,14 @@
   tagline = #f
 }
 
+% The PDF leaves out the music tagged play, the MP3 the music tagged print:
+% the MP3 plays the parts written as text. lib/audio.ly builds the MP3
+% with -dno-print-pages.
+printOrPlay =
+#(define-music-function (music) (ly:music?)
+   (if (ly:get-option 'print-pages)
+       #{ \removeWithTag #'play $music #}
+       #{ \removeWithTag #'print $music #}))
 % Custom markup to create vertical space after header
 \markup {
   \vspace #-1
@@ -64,6 +72,17 @@
   }
 }
 
+verseStart = \drummode {
+  <cymc bd hhp>8 hho <sn bd hhp> hho <bd hhp> <hho bd> <sn hhp>16 bd
+  hho8
+  <bd hhp>8 hho <sn bd hhp> hho <bd hhp> <hho bd> sn16 bd hho8
+}
+verseEnd = \drummode {
+  <bd hhp>8 hho <sn bd hhp> hho <bd hhp> <hho bd> sn16 bd hho8
+  <bd hhp>8 hho <sn bd hhp> hho <bd hhp>[ <hho bd>]
+}
+verseEndA = \drummode { sn16 bd hho8 }
+verseEndB = \drummode { <cymc sn bd>8 <cymc sn bd> }
 \score {
   \new DrumStaff {
     \set DrumStaff.instrumentName = #"Verse"
@@ -74,18 +93,11 @@
       \bar ".|:-|"
       \repeat volta 3 {
         \drummode {
-          <cymc bd hhp>8 hho <sn bd hhp> hho <bd hhp> <hho bd> <sn hhp>16 bd
-          hho8
-          <bd hhp>8 hho <sn bd hhp> hho <bd hhp> <hho bd> sn16 bd hho8
-          <bd hhp>8 hho <sn bd hhp> hho <bd hhp> <hho bd> sn16 bd hho8
-          <bd hhp>8 hho <sn bd hhp> hho <bd hhp>[ <hho bd>]
+          \verseStart
+          \verseEnd
           \alternative {
-            \volta 1,2 {
-              sn16 bd hho8
-            }
-            \volta 3 {
-              <cymc sn bd> <cymc sn bd>
-            }
+            \volta 1,2 \verseEndA
+            \volta 3 \verseEndB
           }
         }
       }
@@ -94,6 +106,22 @@
   }
 }
 
+preChorus = \drummode {
+  \repeat volta 2 {
+    <cymc bd>8 cymc <cymc sn> cymc16 bd <cymc bd>8 cymc16 bd32 bd <cymc
+    sn>16 bd cymc8
+    <cymc bd>8 <cymc bd> <cymc sn> cymc
+    \alternative {
+      \volta 1 {
+        <cymc bd>8 cymc16 bd <cymc sn> bd cymc8
+      }
+      \volta 2 {
+        <cymc sn>8 sn16:32_\right sn_\left sn_\right sn_\left tomh_\right
+        hho_\left
+      }
+    }
+  }
+}
 \score {
   \new DrumStaff {
     \set DrumStaff.instrumentName = #"Pre-Chorus"
@@ -102,28 +130,29 @@
       \numericTimeSignature
       \voiceOne
       \bar ".|:-|"
-      \repeat volta 2 {
-        \drummode {
-          <cymc bd>8 cymc <cymc sn> cymc16 bd <cymc bd>8 cymc16 bd32 bd <cymc
-          sn>16 bd cymc8
-          <cymc bd>8 <cymc bd> <cymc sn> cymc 
-          \alternative {
-            \volta 1 {
-              <cymc bd>8 cymc16 bd <cymc sn> bd cymc8
-            }
-            \volta 2 {
-              <cymc sn>8 sn16:32_\right sn_\left sn_\right sn_\left tomh_\right
-              hho_\left
-            }
-          }
-        }
-      }
+      \preChorus
       \bar "|."
     }
   }
 }
 
+chorusStart = \drummode {
+  <cymc bd>8 cymc <cymc sn> cymc <cymc bd> cymc <cymc sn>16 bd cymc8
+}
+chorusEndA = \drummode {
+  <cymc bd>8 cymc <cymc sn> cymc16 sn <cymc bd>8 <cymc bd> sn16
+  <cymc bd>8 <cymc bd>16
+}
+chorusEndB = \drummode {
+  <cymc bd>8 cymc <cymc sn> cymc16 sn <cymc bd>8 cymc16 bd \flam
+  tomh tomfh tomfh
+}
+chorusEndC = \drummode {
+  bd8 \flam sn tomh16 tomh sn sn <toml hhp>8 <toml hhp> <tomfh
+  hhp>16 tomfh <bd hhp> bd
+}
 \score {
+  \printOrPlay
   \new DrumStaff {
     \set DrumStaff.instrumentName = #"Chorus"
     \new DrumVoice = "all" {
@@ -133,24 +162,23 @@
       \bar ".|:-|"
       \repeat volta 4 {
         \drummode {
-          <cymc bd>8 cymc <cymc sn> cymc <cymc bd> cymc <cymc sn>16 bd cymc8
+          \chorusStart
           \alternative {
-            \volta 1,3 {
-              <cymc bd>8 cymc <cymc sn> cymc16 sn <cymc bd>8 <cymc bd> sn16
-              <cymc bd>8 <cymc bd>16
-            }
-            \volta 2 {
-              <cymc bd>8 cymc <cymc sn> cymc16 sn <cymc bd>8 cymc16 bd \flam
-              tomh tomfh tomfh
-            }
-            \volta 4 {
-              bd8 \flam sn tomh16 tomh sn sn <toml hhp>8 <toml hhp> <tomfh
-              hhp>16 tomfh <bd hhp> bd
-            }
+            \volta 1,3 \chorusEndA
+            \volta 2 \chorusEndB
+            \volta 4 \chorusEndC
           }
         }
       }
       \bar "|."
+      % The text below: Verse - only 2x, Pre-Chorus, Chorus.
+      \tag #'play {
+        \verseStart \verseEnd \verseEndA
+        \verseStart \verseEnd \verseEndA
+        \preChorus
+        \chorusStart \chorusEndA \chorusStart \chorusEndB
+        \chorusStart \chorusEndA \chorusStart \chorusEndC
+      }
     }
   }
 }
@@ -227,6 +255,7 @@
 
 \score {
   \layout{ ragged-right = ##f }
+  \printOrPlay
   \new DrumStaff {
     \set DrumStaff.instrumentName = #"Breakdown"
     \new DrumVoice = "all" {
@@ -250,6 +279,14 @@
         }
       }
       \bar "|."
+      % The text below: Verse - only 2 last bars, Pre-Chorus,
+      % Chorus - last bar without fill.
+      \tag #'play {
+        \verseEnd \verseEndB
+        \preChorus
+        \chorusStart \chorusEndA \chorusStart \chorusEndB
+        \chorusStart \chorusEndA \chorusStart \chorusEndA
+      }
     }
   }
 }
@@ -304,7 +341,7 @@
       \numericTimeSignature
       \voiceOne
       \bar ".|:-|"
-      \repeat volta 8 {
+      \repeat volta 4 {
         \drummode {
           <toml tomfh bd>8 <toml tomfh bd> \flam sn16 bd8 tomfh16 tomfh16 tomfh
           tomfh8. hhp4
