@@ -12,6 +12,14 @@
   tagline = #f
 }
 
+% The PDF leaves out the music tagged play, the MP3 the music tagged print:
+% the MP3 plays the parts written as text. lib/audio.ly builds the MP3
+% with -dno-print-pages.
+printOrPlay =
+#(define-music-function (music) (ly:music?)
+   (if (ly:get-option 'print-pages)
+       #{ \removeWithTag #'play $music #}
+       #{ \removeWithTag #'print $music #}))
 % Custom markup to create vertical space after header
 \markup {
   \vspace #-1
@@ -35,8 +43,13 @@
   }
 }
 
+verseOneStart = \drummode { <hh bd>8 hh <hh sn> hh }
+verseOneEndA = \drummode { <hh bd>8 hh <hh sn> hh }
+verseOneEndB = \drummode { <hh bd>8 hh <hh sn> hho] }
+verseOneEndC = \drummode { <hh bd>8 hh <hho sn>4 }
 \score {
   \layout{ ragged-right = ##f }
+  \printOrPlay
   \new DrumStaff {
     \set DrumStaff.instrumentName = #"Verse 1"
     \new DrumVoice = "all" {
@@ -46,17 +59,13 @@
       \bar ".|:-|"
       \repeat volta 16 {
         \drummode {
-          <hh bd>8 hh <hh sn> hh
+          \verseOneStart
           \alternative {
-            \volta 1,2,3,5,6,7,9,10,11,13,14,15 {
-              <hh bd> hh <hh sn> hh
-            }
-            \volta 4,8,12 {
-              <hh bd> hh <hh sn> hho]
-            }
-            \volta 8 {
-              <hh bd> hh <hho sn>4
-            }
+            \volta 1,2,3,5,6,7,9,10,11,13,14,15 \verseOneEndA
+            \volta 4,8,12 \verseOneEndB
+            % Printed 8, played on the 16th pass.
+            \tag #'print \volta 8 \verseOneEndC
+            \tag #'play \volta 16 \verseOneEndC
           }
         }
       }
@@ -174,6 +183,20 @@
   }
 }
 
+preChorusTwo = \repeat volta 8 {
+  \drummode {
+    \alternative {
+      \volta 1,2,3,4,5,6,7 {
+        tomfh16 toml tomfh bd \flam sn8 tomfh16 toml tomfh toml tomfh bd
+        \flam sn8 hho
+      }
+      \volta 8 {
+        bd8 \flam sn16 bd8  bd16 \flam sn8 \flam sn16 bd8 bd16 \flam sn16
+        bd sn sn
+      }
+    }
+  }
+}
 \score {
   \layout{ ragged-right = ##f }
   \new DrumStaff {
@@ -182,25 +205,26 @@
       \numericTimeSignature
       \voiceOne
       \bar ".|:-|"
-      \repeat volta 8 {
-        \drummode {
-          \alternative {
-            \volta 1,2,3,4,5,6,7 {
-              tomfh16 toml tomfh bd \flam sn8 tomfh16 toml tomfh toml tomfh bd
-              \flam sn8 hho
-            }
-            \volta 8 {
-              bd8 \flam sn16 bd8  bd16 \flam sn8 \flam sn16 bd8 bd16 \flam sn16
-              bd sn sn
-            }
-          }
-        }
-      }
+      \preChorusTwo
       \bar "|."
     }
   }
 }
 
+chorusTwo = \repeat volta 8 {
+  \drummode {
+    \alternative {
+      \volta 1,2,3,4,5,6,7 {
+        <cymc bd>8 <cymc bd> <cymc sn> <cymc bd> <cymc bd> <cymc bd> <cymc
+        sn> <cymc bd>
+      }
+      \volta 8 {
+        <cymc bd>8 <cymc bd> <cymc sn> <cymc bd> <cymc bd>8 sn16 sn sn sn
+        sn sn
+      }
+    }
+  }
+}
 \score {
   \layout{ ragged-right = ##f }
   \new DrumStaff {
@@ -209,26 +233,17 @@
       \numericTimeSignature
       \voiceOne
       \bar ".|:-|"
-      \repeat volta 8 {
-        \drummode {
-          \alternative {
-            \volta 1,2,3,4,5,6,7 {
-              <cymc bd>8 <cymc bd> <cymc sn> <cymc bd> <cymc bd> <cymc bd> <cymc
-              sn> <cymc bd>
-            }
-            \volta 8 {
-              <cymc bd>8 <cymc bd> <cymc sn> <cymc bd> <cymc bd>8 sn16 sn sn sn
-              sn sn
-            }
-          }
-        }
-      }
+      \chorusTwo
       \bar "|."
     }
   }
 }
 
+bridgeTwoMain = \drummode {
+  \repeat unfold 2 { <cymc bd>8 cymc <cymc sn> cymc }
+}
 \score {
+  \printOrPlay
   \new DrumStaff {
     \set DrumStaff.instrumentName = #"Bridge 2"
     \new DrumVoice = "all" {
@@ -238,9 +253,7 @@
       \repeat volta 8 {
         \drummode {
           \alternative {
-            \volta 1,2,3,5 {
-              \repeat unfold 2 { <cymc bd>8 cymc <cymc sn> cymc }
-            }
+            \volta 1,2,3,5 \bridgeTwoMain
             \volta 4 {
               \repeat unfold 2 { <cymc sn bd>8 <cymc bd> <cymc sn bd> <cymc bd>
               }
@@ -259,6 +272,15 @@
         }
       }
       \bar "|."
+      % The text below: Verse 1 - 12x, Pre-Chorus 2, Chorus 2.
+      \tag #'play {
+        \repeat unfold 3 {
+          \repeat unfold 3 { \verseOneStart \verseOneEndA }
+          \verseOneStart \verseOneEndB
+        }
+        \preChorusTwo
+        \chorusTwo
+      }
     }
   }
 }
@@ -277,6 +299,7 @@
 
 \score {
   \layout{ ragged-right = ##f }
+  \printOrPlay
   \new DrumStaff {
     \set DrumStaff.instrumentName = #"Bridge 2"
     \new DrumVoice = "all" {
@@ -286,8 +309,9 @@
       \bar ".|:-|"
       \repeat volta 8 {
         \drummode {
-          \makePercent
+          \tag #'print \makePercent
           s1
+          \tag #'play \bridgeTwoMain
           \alternative {
             \volta 8 {
               <cymc bd>8 <cymc bd> <cymc sn> <cymc bd> <toml tomfh bd>8 <toml
