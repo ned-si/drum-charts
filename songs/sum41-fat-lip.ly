@@ -12,6 +12,18 @@
   tagline = #f
 }
 
+% The MP3 also plays the sections written as text or as a percent sign.
+% lib/audio.ly defines drum-chart-music: \audioOnly adds music to the MIDI
+% build only, \printOrAudio picks the printed or the written-out music.
+audioOnly =
+#(define-void-function (music) (ly:music?)
+   (if (defined? 'drum-chart-music)
+       (add-score #{ \score { \new DrumStaff $music } #})))
+
+printOrAudio =
+#(define-music-function (print audio) (ly:music? ly:music?)
+   (if (defined? 'drum-chart-music) audio print))
+
 % Custom markup to create vertical space after header
 \markup {
   \vspace #-1
@@ -62,6 +74,23 @@
   }
 }
 
+verse = \repeat volta 4 {
+  \drummode {
+    <cymc bd>8 bd hh4 <hh sn> hh8 sn
+    \alternative {
+      \volta 1,3 {
+        hh4 <hh bd> <hh sn> hho
+      }
+      \volta 2 {
+        hh4 <hh bd> <hh sn> <hh bd>
+      }
+      \volta 4 {
+        hh4 <hh bd> <hho sn> <sn bd hhp>16 sn sn sn
+      }
+    }
+  }
+}
+
 \score {
   \layout{ ragged-right = ##f }
   \new DrumStaff {
@@ -71,23 +100,36 @@
       \numericTimeSignature
       \voiceOne
       \bar ".|:-|"
-      \repeat volta 4 {
-        \drummode {
-          <cymc bd>8 bd hh4 <hh sn> hh8 sn
-          \alternative {
-            \volta 1,3 {
-              hh4 <hh bd> <hh sn> hho
-            }
-            \volta 2 {
-              hh4 <hh bd> <hh sn> <hh bd>
-            }
-            \volta 4 {
-              hh4 <hh bd> <hho sn> <sn bd hhp>16 sn sn sn
-            }
+      \verse
+      \bar "|."
+    }
+  }
+}
+
+preChorus = \repeat volta 8 {
+  \drummode {
+    \alternative {
+      \volta 1,2,3,6 {
+        \alternative {
+          \volta 1 {
+            <cymc bd>8 bd
+          }
+          \volta 2,3,6 {
+            <hh bd>8[ <hh bd>]
           }
         }
+        <hh sn>8 hh <hh bd> <hh bd> <hh sn> hh
       }
-      \bar "|."
+      \volta 4,5 {
+        <hh bd>8 <hh bd> <hh sn> hh <hh bd> <hh bd> <hh sn> sn16 sn
+      }
+      \volta 7 {
+        <hh bd>8 <hh bd> <hh sn> hh <hh bd> <hh bd> <hho sn>4
+      }
+      \volta 8 {
+        <sn bd hhp>16 sn sn sn <tomh bd> tomh tomh tomh <sn bd> sn tomh
+        tomh <tomfh bd> tomfh tomfh tomfh
+      }
     }
   }
 }
@@ -99,34 +141,29 @@
       \numericTimeSignature
       \voiceOne
       \bar ".|:-|"
-      \repeat volta 8 {
-        \drummode {
-          \alternative {
-            \volta 1,2,3,6 {
-              \alternative {
-                \volta 1 {
-                  <cymc bd>8 bd
-                }
-                \volta 2,3,6 {
-                  <hh bd>8[ <hh bd>]
-                }
-              }
-              <hh sn>8 hh <hh bd> <hh bd> <hh sn> hh
-            }
-            \volta 4,5 {
-              <hh bd>8 <hh bd> <hh sn> hh <hh bd> <hh bd> <hh sn> sn16 sn
-            }
-            \volta 7 {
-              <hh bd>8 <hh bd> <hh sn> hh <hh bd> <hh bd> <hho sn>4
-            }
-            \volta 8 {
-              <sn bd hhp>16 sn sn sn <tomh bd> tomh tomh tomh <sn bd> sn tomh
-              tomh <tomfh bd> tomfh tomfh tomfh
-            }
-          }
-        }
-      }
+      \preChorus
       \bar "|."
+    }
+  }
+}
+
+chorusBar = \drummode { <cymc bd>4 <cymc sn>8 bd <cymc bd>4 <cymc sn>8 bd }
+chorusEndA = \drummode { <cymc bd>4 <cymc sn> <cymc bd>8 bd <cymc sn> bd }
+chorusEndB = \drummode { <cymc bd>4 <cymc sn>8 bd <cymc bd>4 <cymc sn> }
+
+chorus = \repeat volta 4 {
+  \drummode {
+    \chorusBar
+    \alternative {
+      \volta 1,3 {
+        \chorusEndA
+      }
+      \volta 2 {
+        \chorusEndB
+      }
+      \volta 4 {
+        <cymc bd>8 sn <sn bd> sn <sn bd> sn <sn bd> sn
+      }
     }
   }
 }
@@ -140,22 +177,7 @@
       \numericTimeSignature
       \voiceOne
       \bar ".|:-|"
-      \repeat volta 4 {
-        \drummode {
-          <cymc bd>4 <cymc sn>8 bd <cymc bd>4 <cymc sn>8 bd
-          \alternative {
-            \volta 1,3 {
-              <cymc bd>4 <cymc sn> <cymc bd>8 bd <cymc sn> bd
-            }
-            \volta 2 {
-              <cymc bd>4 <cymc sn>8 bd <cymc bd>4 <cymc sn>
-            }
-            \volta 4 {
-              <cymc bd>8 sn <sn bd> sn <sn bd> sn <sn bd> sn
-            }
-          }
-        }
-      }
+      \chorus
       \bar "|."
     }
   }
@@ -201,6 +223,12 @@
     \hspace #0
     { "Chorus" }
   }
+}
+
+\audioOnly {
+  \verse
+  \preChorus
+  \chorus
 }
 
 \score {
@@ -338,6 +366,8 @@
   }
 }
 
+lastChorusEnd = \drummode { <cymc bd>4 <cymc sn>8 bd \flam sn bd \flam sn bd }
+
 \score {
   \new DrumStaff {
     \set DrumStaff.instrumentName = #"Chorus"
@@ -346,13 +376,26 @@
       \numericTimeSignature
       \voiceOne
       \bar ".|:-|"
-      \repeat volta 4 {
-        \drummode {
-          \makePercent
-          s1
-          \alternative {
-            \volta 4 {
-              <cymc bd>4 <cymc sn>8 bd \flam sn bd \flam sn bd
+      \printOrAudio {
+        \repeat volta 4 {
+          \drummode {
+            \makePercent
+            s1
+            \alternative {
+              \volta 4 {
+                \lastChorusEnd
+              }
+            }
+          }
+        }
+      } {
+        \repeat volta 4 {
+          \drummode {
+            \chorusBar
+            \alternative {
+              \volta 1,3 { \chorusEndA }
+              \volta 2 { \chorusEndB }
+              \volta 4 { \lastChorusEnd }
             }
           }
         }
