@@ -1,6 +1,13 @@
 \version "2.24.3"
 \include "definitions.ly"
 
+% lib/audio.ly plays every \score in the MP3. \audioOnly adds the parts
+% written as text to the MP3 only, so the PDF keeps its look.
+audioOnly =
+#(define-void-function (music) (ly:music?)
+   (if (not (null? (ly:parser-lookup 'audioScore)))
+       (add-score (ly:make-score music))))
+
 \layout{
   \set DrumStaff.drumStyleTable = #(alist->hash-table custom-notes)
 }
@@ -57,77 +64,81 @@
   }
 }
 
-\score {
-  \new DrumStaff {
-    \set DrumStaff.instrumentName = #"Chorus"
-    \new DrumVoice = "all" {
-      <>^\markup \bold "4×"
-      \numericTimeSignature
-      \voiceOne
-      \bar ".|:-|"
-      \repeat volta 4 {
-        \drummode {
-          <cymc cymch bd>8 cymc16 bd <cymc sn>8 <cymc bd> cymc16 bd cymc8 <cymc
-          sn>16 bd cymc8
-          <cymc cymch bd>8 cymc16 bd <cymc sn>16 sn <cymc bd>8
-          \alternative {
-            \volta 1,2 {
-              cymc16 bd <cymc sn>8 <cymc sn> r
-            }
-            \volta 3 {
-              cymc16 bd <cymc sn>8 <cymc sn> tomh16 toml32 toml
-            }
-            \volta 4 {
-              r16 tomh32_\right[ tomh_\left toml8_\right] toml8_\left \tuplet
-              3/2 { tomfh16_\right tomfh16_\left tomfh16_\left }
-            }
+chorus = \new DrumStaff {
+  \set DrumStaff.instrumentName = #"Chorus"
+  \new DrumVoice = "all" {
+    <>^\markup \bold "4×"
+    \numericTimeSignature
+    \voiceOne
+    \bar ".|:-|"
+    \repeat volta 4 {
+      \drummode {
+        <cymc cymch bd>8 cymc16 bd <cymc sn>8 <cymc bd> cymc16 bd cymc8 <cymc
+        sn>16 bd cymc8
+        <cymc cymch bd>8 cymc16 bd <cymc sn>16 sn <cymc bd>8
+        \alternative {
+          \volta 1,2 {
+            cymc16 bd <cymc sn>8 <cymc sn> r
+          }
+          \volta 3 {
+            cymc16 bd <cymc sn>8 <cymc sn> tomh16 toml32 toml
+          }
+          \volta 4 {
+            r16 tomh32_\right[ tomh_\left toml8_\right] toml8_\left \tuplet
+            3/2 { tomfh16_\right tomfh16_\left tomfh16_\left }
           }
         }
       }
-      \bar "|."
     }
+    \bar "|."
+  }
+}
+
+\score {
+  \chorus
+}
+
+verse = \new DrumStaff {
+  \set DrumStaff.instrumentName = #"Verse"
+  \new DrumVoice = "all" {
+    \numericTimeSignature
+    \voiceOne
+    \bar ".|:-|"
+    \repeat volta 8 {
+      \drummode {
+        \alternative {
+          \volta 1,5 {
+            <cymc bd>8
+          }
+          \volta 2,3,4,6,7,8 {
+            <hh bd>8[
+          }
+        }
+        hh16 bd] <hh sn>8 hh
+        \alternative {
+          \volta 1,2,3,5,6,7 {
+            <hh bd>8 hh16 bd <hh sn>8 hho
+          }
+          \volta 4 {
+            \repeat unfold 2 { sn16 <hho bd> hhp8 }
+          }
+          \volta 8 {
+            <hh bd>8 hh16 bd <hh sn>8 \tuplet 3/2 { tomh16_\right tomh_\left
+              toml_\right }
+          }
+        }
+      }
+    }
+    \drummode {
+      <tomfh hhp>4_\right hhp hhp hhp16 bd sn8
+    }
+    \bar "|."
   }
 }
 
 \score {
   \layout{ ragged-right = ##f }
-  \new DrumStaff {
-    \set DrumStaff.instrumentName = #"Verse"
-    \new DrumVoice = "all" {
-      \numericTimeSignature
-      \voiceOne
-      \bar ".|:-|"
-      \repeat volta 8 {
-        \drummode {
-          \alternative {
-            \volta 1,5 {
-              <cymc bd>8
-            }
-            \volta 2,3,4,6,7,8 {
-              <hh bd>8[
-            }
-          }
-          hh16 bd] <hh sn>8 hh
-          \alternative {
-            \volta 1,2,3,5,6,7 {
-              <hh bd>8 hh16 bd <hh sn>8 hho
-            }
-            \volta 4 {
-              \repeat unfold 2 { sn16 <hho bd> hhp8 }
-            }
-            \volta 8 {
-              <hh bd>8 hh16 bd <hh sn>8 \tuplet 3/2 { tomh16_\right tomh_\left
-                toml_\right }
-            }
-          }
-        }
-      }
-      \drummode {
-        <tomfh hhp>4_\right hhp hhp hhp16 bd sn8
-      }
-      \bar "|."
-    }
-  }
+  \verse
 }
 
 \markuplist {
@@ -140,6 +151,12 @@
     { "Chorus" }
     \hspace #0
   }
+}
+
+\audioOnly {
+  \chorus
+  \verse
+  \chorus
 }
 
 \score {
@@ -284,6 +301,10 @@
     { "Chorus" }
     \hspace #0
   }
+}
+
+\audioOnly {
+  \chorus
 }
 
 \score {
