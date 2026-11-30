@@ -1,6 +1,21 @@
 \version "2.24.4"
 \include "definitions.ly"
 
+% lib/audio.ly plays every \score in the MP3. \audioOnly adds the parts
+% written as text to the MP3 only, and \forOutput keeps the music tagged
+% #'print in the PDF and the music tagged #'audio in the MP3, so the PDF
+% keeps its look.
+audioOnly =
+#(define-void-function (music) (ly:music?)
+   (if (not (null? (ly:parser-lookup 'audioScore)))
+       (add-score (ly:make-score music))))
+
+forOutput =
+#(define-music-function (music) (ly:music?)
+   (if (null? (ly:parser-lookup 'audioScore))
+       #{ \removeWithTag #'audio $music #}
+       #{ \removeWithTag #'print $music #}))
+
 \layout{
   \set DrumStaff.drumStyleTable = #(alist->hash-table custom-notes)
 }
@@ -65,79 +80,83 @@
   }
 }
 
-\score {
-  \new DrumStaff {
-    \set DrumStaff.instrumentName = #"Verse"
-    \new DrumVoice = "all" {
-      \numericTimeSignature
-      \voiceOne
-      \bar ".|:-|"
-      \repeat volta 8 {
-        \drummode {
-          \alternative {
-            \volta 1,2,5,7 {
-              <hh bd>8 hh <hh sn> hh <hh bd> hh <hh sn> hh
-            }
-            \volta 3,6 {
-              <hh bd>8 hh <hh sn> hh <hh bd> hh <hh sn> <hh bd>
-            }
-            \volta 4,8 {
-              <hh bd>8 hh <hh sn> hh <hh bd> hh <hh sn> <hho sn>
-            }
+verse = \new DrumStaff {
+  \set DrumStaff.instrumentName = #"Verse"
+  \new DrumVoice = "all" {
+    \numericTimeSignature
+    \voiceOne
+    \bar ".|:-|"
+    \repeat volta 8 {
+      \drummode {
+        \alternative {
+          \volta 1,2,5,7 {
+            <hh bd>8 hh <hh sn> hh <hh bd> hh <hh sn> hh
+          }
+          \volta 3,6 {
+            <hh bd>8 hh <hh sn> hh <hh bd> hh <hh sn> <hh bd>
+          }
+          \volta 4,8 {
+            <hh bd>8 hh <hh sn> hh <hh bd> hh <hh sn> <hho sn>
           }
         }
       }
-      \repeat volta 8 {
-        \drummode {
-          \alternative {
-            \volta 1,2,3,5,6,7 {
-              <hh bd>8 <hh bd> <hh sn> hh <hh bd> <hh bd> <hh sn> hh
-            }
-            \volta 4 {
-              <hh bd>8 <hh bd> <hh sn> hh <hh bd> <hh bd> <hh sn> <hho sn>
-            }
-            \volta 8 {
-              <hh bd>8 <hh bd> <hh sn> hh16 sn <hh bd>8 bd sn bd
-            }
-          }
-        }
-      }
-      \bar "|."
     }
+    \repeat volta 8 {
+      \drummode {
+        \alternative {
+          \volta 1,2,3,5,6,7 {
+            <hh bd>8 <hh bd> <hh sn> hh <hh bd> <hh bd> <hh sn> hh
+          }
+          \volta 4 {
+            <hh bd>8 <hh bd> <hh sn> hh <hh bd> <hh bd> <hh sn> <hho sn>
+          }
+          \volta 8 {
+            <hh bd>8 <hh bd> <hh sn> hh16 sn <hh bd>8 bd sn bd
+          }
+        }
+      }
+    }
+    \bar "|."
+  }
+}
+
+\score {
+  \verse
+}
+
+preChorus = \new DrumStaff {
+  \set DrumStaff.instrumentName = #"Pre-Chorus"
+  \new DrumVoice = "all" {
+    \numericTimeSignature
+    \voiceOne
+    \bar ".|:-|"
+    \repeat volta 4 {
+      \drummode {
+        \alternative {
+          \volta 1,2,3 {
+            \alternative {
+              \volta 1 {
+                <cymc bd>8
+              }
+              \volta 2,3 {
+                <hho bd>8[
+              }
+            }
+            hho <hho sn> hho] <hho bd> <hho bd> <hho sn> hho
+          }
+          \volta 4 {
+            <cymc bd>8\< <cymc bd> <cymc bd> <cymc bd> <\parenthesize cymc bd>2\!
+          }
+        }
+      }
+    }
+    \bar "|."
   }
 }
 
 \score {
   \layout{ ragged-right = ##f }
-  \new DrumStaff {
-    \set DrumStaff.instrumentName = #"Pre-Chorus"
-    \new DrumVoice = "all" {
-      \numericTimeSignature
-      \voiceOne
-      \bar ".|:-|"
-      \repeat volta 4 {
-        \drummode {
-          \alternative {
-            \volta 1,2,3 {
-              \alternative {
-                \volta 1 {
-                  <cymc bd>8
-                }
-                \volta 2,3 {
-                  <hho bd>8[
-                }
-              }
-              hho <hho sn> hho] <hho bd> <hho bd> <hho sn> hho
-            }
-            \volta 4 {
-              <cymc bd>8\< <cymc bd> <cymc bd> <cymc bd> <\parenthesize cymc bd>2\!
-            }
-          }
-        }
-      }
-      \bar "|."
-    }
-  }
+  \preChorus
 }
 
 \score {
@@ -193,8 +212,19 @@
   }
 }
 
+\audioOnly {
+  \new DrumStaff \drummode {
+    <hh bd>8 hh <hh bd> hh <hh bd> hh <hh bd> hh
+    <hh bd>8 hh <hh bd> hh <hh bd> hh <hh bd> <hho sn>
+    <hh bd>8 hh <hh bd> hh <hh bd> hh <hh bd> hh
+    <hh bd>8 hh <hh bd> hh <hh bd> sn sn sn
+  }
+  \verse
+  \preChorus
+}
+
 \score {
-  \new DrumStaff {
+  \forOutput \new DrumStaff {
     \set DrumStaff.instrumentName = #"Chorus"
     \new DrumVoice = "all" {
       <>^\markup \bold "8×"
@@ -203,8 +233,11 @@
       \bar ".|:-|"
       \repeat volta 8 {
         \drummode {
-          \makePercent
-          s1
+          \tag #'print { \makePercent s1 }
+          \tag #'audio {
+            <cymc bd>8 <cymc bd> <cymc sn> <cymc bd> cymc <cymc bd> <cymc sn>
+            <cymc bd>
+          }
           \alternative {
             \volta 8 {
               <hho bd>8 <hho bd> <hho sn> sn16 sn bd8 <sn bd> sn16 sn sn sn
@@ -217,34 +250,39 @@
   }
 }
 
-\score {
-  \layout{ ragged-right = ##f }
-  \new DrumStaff {
-    \set DrumStaff.instrumentName = #"Chorus"
-    \new DrumVoice = "all" {
-      <>^\markup \bold "8×"
-      \numericTimeSignature
-      \voiceOne
-      \bar ".|:-|"
-      \repeat volta 8 {
-        \drummode {
-          \makePercent
-          s1
-          \alternative {
-            \volta 4 {
-              cymc8 <cymc bd> <cymc sn> cymc16 sn <cymc bd>8 <cymc sn> sn16 sn
-              sn sn
-            }
-            \volta 8 {
-              <cymc bd>8 <cymc bd> <cymc sn> <cymc bd> <cymc bd> <cymc sn>16 sn
-              sn sn sn sn
-            }
+thirdChorus = \forOutput \new DrumStaff {
+  \set DrumStaff.instrumentName = #"Chorus"
+  \new DrumVoice = "all" {
+    <>^\markup \bold "8×"
+    \numericTimeSignature
+    \voiceOne
+    \bar ".|:-|"
+    \repeat volta 8 {
+      \drummode {
+        \tag #'print { \makePercent s1 }
+        \tag #'audio {
+          <cymc bd>8 <cymc bd> <cymc sn> <cymc bd> cymc <cymc bd> <cymc sn>
+          <cymc bd>
+        }
+        \alternative {
+          \volta 4 {
+            cymc8 <cymc bd> <cymc sn> cymc16 sn <cymc bd>8 <cymc sn> sn16 sn
+            sn sn
+          }
+          \volta 8 {
+            <cymc bd>8 <cymc bd> <cymc sn> <cymc bd> <cymc bd> <cymc sn>16 sn
+            sn sn sn sn
           }
         }
       }
-      \bar "|."
     }
+    \bar "|."
   }
+}
+
+\score {
+  \layout{ ragged-right = ##f }
+  \thirdChorus
 }
 
 \markuplist {
@@ -255,9 +293,13 @@
   }
 }
 
+\audioOnly {
+  \thirdChorus
+}
+
 \score {
   \layout{ ragged-right = ##f }
-  \new DrumStaff {
+  \forOutput \new DrumStaff {
     \set DrumStaff.instrumentName = #"Chorus"
     \new DrumVoice = "all" {
       <>^\markup \bold "8×"
@@ -266,8 +308,11 @@
       \bar ".|:-|"
       \repeat volta 8 {
         \drummode {
-          \makePercent
-          s1
+          \tag #'print { \makePercent s1 }
+          \tag #'audio {
+            <cymc bd>8 <cymc bd> <cymc sn> <cymc bd> cymc <cymc bd> <cymc sn>
+            <cymc bd>
+          }
           \alternative {
             \volta 8 {
               <cymc tomfh bd>8 <cymc tomfh bd> <cymc tomfh bd> <cymc tomfh bd>
