@@ -12,6 +12,14 @@
   tagline = #f
 }
 
+% The PDF leaves out the music tagged play, the MP3 the music tagged print:
+% the MP3 plays the parts written as text. lib/audio.ly builds the MP3
+% with -dno-print-pages.
+printOrPlay =
+#(define-music-function (music) (ly:music?)
+   (if (ly:get-option 'print-pages)
+       #{ \removeWithTag #'play $music #}
+       #{ \removeWithTag #'print $music #}))
 % Custom markup to create vertical space after header
 \markup {
   \vspace #-1
@@ -59,6 +67,22 @@
   }
 }
 
+verse = \repeat volta 8 {
+  \drummode {
+    \alternative {
+      \volta 1,3,5,7 {
+        <hh bd>16 bd hh8 <hh sn> hh <hh bd>16 bd hh8 <hh sn> hh
+      }
+      \volta 2,4,6 {
+        <hh bd>16 bd hh8 <hh sn> hh <hh bd>16 bd hh8 <hh bd>16 bd <cymc sn>8
+      }
+      \volta 8 {
+        <hh bd>16 bd hh8 <hh sn> <hho bd> <hho sn>16 toml tomfh16 bd <tomh
+        tomfh>16 bd <cymc sn>8
+      }
+    }
+  }
+}
 \score {
   \new DrumStaff {
     \set DrumStaff.instrumentName = #"Verse"
@@ -66,27 +90,25 @@
       \numericTimeSignature
       \voiceOne
       \bar ".|:-|"
-      \repeat volta 8 {
-        \drummode {
-          \alternative {
-            \volta 1,3,5,7 {
-              <hh bd>16 bd hh8 <hh sn> hh <hh bd>16 bd hh8 <hh sn> hh
-            }
-            \volta 2,4,6 {
-              <hh bd>16 bd hh8 <hh sn> hh <hh bd>16 bd hh8 <hh bd>16 bd <cymc sn>8
-            }
-            \volta 8 {
-              <hh bd>16 bd hh8 <hh sn> <hho bd> <hho sn>16 toml tomfh16 bd <tomh
-              tomfh>16 bd <cymc sn>8
-            }
-          }
-        }
-      }
+      \verse
       \bar "|."
     }
   }
 }
 
+chorus = \repeat volta 4 {
+  \drummode {
+    <cymc sn>8 <cymc bd> <cymc sn>16 bd cymc bd
+    \alternative {
+      \volta 1,2,3 {
+        <cymc sn>8 <cymc bd> <cymc sn>16 bd cymc bd
+      }
+      \volta 4 {
+        <cymc sn>8 <hho bd> <cymc sn>16 tomh tomfh bd
+      }
+    }
+  }
+}
 \score {
   \layout{ ragged-right = ##f }
   \new DrumStaff {
@@ -96,19 +118,7 @@
       \numericTimeSignature
       \voiceOne
       \bar ".|:-|"
-      \repeat volta 4 {
-        \drummode {
-          <cymc sn>8 <cymc bd> <cymc sn>16 bd cymc bd
-          \alternative {
-            \volta 1,2,3 {
-              <cymc sn>8 <cymc bd> <cymc sn>16 bd cymc bd
-            }
-            \volta 4 {
-              <cymc sn>8 <hho bd> <cymc sn>16 tomh tomfh bd
-            }
-          }
-        }
-      }
+      \chorus
       \bar "|."
     }
   }
@@ -116,6 +126,7 @@
 
 \score {
   \layout{ ragged-right = ##f }
+  \printOrPlay
   \new DrumStaff {
     \set DrumStaff.instrumentName = #"Post-Chorus"
     \new DrumVoice = "all" {
@@ -128,6 +139,8 @@
         sn>8
       }
       \bar "|."
+      % The text below: Verse, Chorus.
+      \tag #'play { \verse \chorus }
     }
   }
 }
