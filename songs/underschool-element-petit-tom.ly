@@ -12,6 +12,18 @@
   tagline = #f
 }
 
+% The MP3 also plays the sections written as text or as a percent sign.
+% lib/audio.ly defines drum-chart-music: \audioOnly adds music to the MIDI
+% build only, \printOrAudio picks the printed or the written-out music.
+audioOnly =
+#(define-void-function (music) (ly:music?)
+   (if (defined? 'drum-chart-music)
+       (add-score #{ \score { \new DrumStaff $music } #})))
+
+printOrAudio =
+#(define-music-function (print audio) (ly:music? ly:music?)
+   (if (defined? 'drum-chart-music) audio print))
+
 % Custom markup to create vertical space after header
 \markup {
   \vspace #-1
@@ -72,6 +84,23 @@
   }
 }
 
+verse = \repeat volta 8 {
+  \drummode {
+    bd8 tomfh16 bd \flam sn8 <hho bd>
+    \alternative {
+      \volta 1,2,3,5,6,7 {
+        r16 tomh16 tomh8 <sn toml>8. \flam tomfh16
+      }
+      \volta 4 {
+        r16 <tomh sn> <tomh sn>8 <toml sn>8. <cymc sn>16 
+      }
+      \volta 8 {
+        r16 tomh tomh bd tomh sn sn sn
+      }
+    }
+  }
+}
+
 \score {
   \layout{ ragged-right = ##f }
   \new DrumStaff {
@@ -81,25 +110,17 @@
       \numericTimeSignature
       \voiceOne
       \bar ".|:-|"
-      \repeat volta 8 {
-        \drummode {
-          bd8 tomfh16 bd \flam sn8 <hho bd>
-          \alternative {
-            \volta 1,2,3,5,6,7 {
-              r16 tomh16 tomh8 <sn toml>8. \flam tomfh16
-            }
-            \volta 4 {
-              r16 <tomh sn> <tomh sn>8 <toml sn>8. <cymc sn>16 
-            }
-            \volta 8 {
-              r16 tomh tomh bd tomh sn sn sn
-            }
-          }
-        }
-      }
+      \verse
       \bar "|."
     }
   }
+}
+
+chorusHead = \drummode {
+  <cymc bd>8 hho8 <hh sn>8 hho16 \parenthesize sn hh16 \parenthesize sn 
+  <hho bd>8 <hh sn> hho16 bd
+  \repeat unfold 2 { <hh bd>16 \parenthesize sn hho8 <hh sn>8 hho16 
+  \parenthesize sn hh16 \parenthesize sn <hho bd>8 <hh sn> hho16 bd }
 }
 
 \score {
@@ -112,10 +133,7 @@
       \bar ".|:-|"
       \repeat volta 3 {
         \drummode {
-          <cymc bd>8 hho8 <hh sn>8 hho16 \parenthesize sn hh16 \parenthesize sn 
-          <hho bd>8 <hh sn> hho16 bd
-          \repeat unfold 2 { <hh bd>16 \parenthesize sn hho8 <hh sn>8 hho16 
-          \parenthesize sn hh16 \parenthesize sn <hho bd>8 <hh sn> hho16 bd }
+          \chorusHead
           <hh bd>16 \parenthesize sn hho8 <hh sn>8 hho16 \parenthesize sn
           \alternative {
             \volta 1 {
@@ -143,6 +161,10 @@
   }
 }
 
+\audioOnly {
+  \verse
+}
+
 \score {
   \new DrumStaff {
     \set DrumStaff.instrumentName = #"Chorus"
@@ -153,8 +175,12 @@
       \bar ".|:-|"
       \repeat volta 3 {
         \drummode {
-          \makePercent
-          s1
+          \printOrAudio {
+            \makePercent
+            s1
+          } {
+            \chorusHead
+          }
           \alternative {
             \volta 1 {
               <hh bd>16 \parenthesize sn hho8 <hh sn>8 hho16 \parenthesize sn
@@ -244,6 +270,10 @@
   }
 }
 
+outroOneHead = \drummode { <cymc bd>8 bd <cymc sn> bd }
+outroOneEnd = \drummode { <cymc bd>4 <cymc sn> }
+outroOneLast = \drummode { <cymc bd>8 tomfh32 tomfh tomfh16 sn <cymc bd>8. }
+
 \score {
   \layout{ ragged-right = ##f }
   \new DrumStaff {
@@ -255,16 +285,16 @@
       \bar ".|:-|"
       \repeat volta 8 {
         \drummode {
-          <cymc bd>8 bd <cymc sn> bd
+          \outroOneHead
           \alternative {
             \volta 1,2,3,5,6,7 {
-              <cymc bd>4 <cymc sn>
+              \outroOneEnd
             }
             \volta 4 {
               <cymc bd>8 tomfh16 tomfh sn <cymc bd>8.
             }
             \volta 8 {
-              <cymc bd>8 tomfh32 tomfh tomfh16 sn <cymc bd>8.
+              \outroOneLast
             }
           }
         }
@@ -273,6 +303,10 @@
     }
   }
 }
+
+outroTwoHead = \drummode { <cymc bd>8 <cymch bd> <cymc sn> <cymch bd> }
+outroTwoEnd = \drummode { <cymc bd>8 cymch <cymc sn> cymch }
+outroTwoFill = \drummode { <cymc bd>8 tomfh16 tomfh sn <cymc bd>8. }
 
 \score {
   \layout{ ragged-right = ##f }
@@ -285,13 +319,13 @@
       \bar ".|:-|"
       \repeat volta 8 {
         \drummode {
-          <cymc bd>8 <cymch bd> <cymc sn> <cymch bd>
+          \outroTwoHead
           \alternative {
             \volta 1,2,3,5,6,7 {
-              <cymc bd>8 cymch <cymc sn> cymch
+              \outroTwoEnd
             }
             \volta 4,8 {
-              <cymc bd>8 tomfh16 tomfh sn <cymc bd>8.
+              \outroTwoFill
             }
           }
         }
@@ -337,6 +371,11 @@
     { "Outro 2 - 4x" }
     \hspace #0
   }
+}
+
+\audioOnly {
+  \repeat unfold 3 { \outroOneHead \outroOneEnd } \outroOneHead \outroOneLast
+  \repeat unfold 3 { \outroTwoHead \outroTwoEnd } \outroTwoHead \outroTwoFill
 }
 
 \score {
