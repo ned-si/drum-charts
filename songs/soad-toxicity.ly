@@ -12,6 +12,13 @@
   tagline = #f
 }
 
+% The MP3 also plays the sections written as text. lib/audio.ly defines
+% drum-chart-music, so this music reaches the MIDI build only, never the PDF.
+audioOnly =
+#(define-void-function (music) (ly:music?)
+   (if (defined? 'drum-chart-music)
+       (add-score #{ \score { \new DrumStaff $music } #})))
+
 % Custom markup to create vertical space after header
 \markup {
   \vspace #-2
@@ -72,6 +79,36 @@
   }
 }
 
+verseOne = \repeat volta 12 {
+  \drummode {
+    \alternative {
+      \volta 1 {
+        <cymc bd hhp>8 hh16 \parenthesize sn hh bd <hh sn>8 hh16 sn <hh bd>8 <hh bd> hh16 \parenthesize sn hh bd <hho sn>8 <hh hhp>16 sn <hh bd>8
+      }
+      \volta 2 {
+        <hh bd>8 hh16 \parenthesize sn hh bd <hho sn>8 <hh hhp>16 sn <hh bd>8 <hh bd> hh16 \parenthesize sn hh bd <hho sn>8 <hh hhp>16  \parenthesize sn:32 <hh bd>  sn
+      }
+      \volta 3,5,7,9,11 {
+        \alternative {
+          \volta 9 { <cymc bd>8 }
+          \volta 3,5,7,11 { <hh bd>16 \parenthesize sn }
+        }
+        hh16 \parenthesize sn hh bd <hh sn>8 hh16 sn <hh bd>8
+        <hh bd>8 hh16 \parenthesize sn hh bd <hh sn>8 hh16 sn <hh bd>8
+      }
+      \volta 4,6,8,10 {
+        <hh bd>8 hh16 sn hh bd <hh sn>8 hh16 \parenthesize sn <hh bd>8
+        <hh bd>8 hh16 sn hh bd <hho sn>8 hh16 \parenthesize sn:32 <hh bd> sn
+      }
+      \break
+      \volta 12 {
+        <hh bd>8 hh16 \parenthesize sn hh bd <hh sn>8 hh16 sn <hh bd>8
+        <hho bd>8 hho16 \parenthesize sn hho bd <hho sn>8 <hho bd> <hho sn>
+      }
+    }
+  }
+}
+
 \score {
   \new DrumStaff {
     \set DrumStaff.instrumentName = #"Verse1"
@@ -79,35 +116,7 @@
       \time 12/8
       \voiceOne
       \bar ".|:-|"
-      \repeat volta 12 {
-        \drummode {
-          \alternative {
-            \volta 1 {
-              <cymc bd hhp>8 hh16 \parenthesize sn hh bd <hh sn>8 hh16 sn <hh bd>8 <hh bd> hh16 \parenthesize sn hh bd <hho sn>8 <hh hhp>16 sn <hh bd>8
-            }
-            \volta 2 {
-              <hh bd>8 hh16 \parenthesize sn hh bd <hho sn>8 <hh hhp>16 sn <hh bd>8 <hh bd> hh16 \parenthesize sn hh bd <hho sn>8 <hh hhp>16  \parenthesize sn:32 <hh bd>  sn
-            }
-            \volta 3,5,7,9,11 {
-              \alternative {
-                \volta 9 { <cymc bd>8 }
-                \volta 3,5,7,11 { <hh bd>16 \parenthesize sn }
-              }
-              hh16 \parenthesize sn hh bd <hh sn>8 hh16 sn <hh bd>8
-              <hh bd>8 hh16 \parenthesize sn hh bd <hh sn>8 hh16 sn <hh bd>8
-            }
-            \volta 4,6,8,10 {
-              <hh bd>8 hh16 sn hh bd <hh sn>8 hh16 \parenthesize sn <hh bd>8
-              <hh bd>8 hh16 sn hh bd <hho sn>8 hh16 \parenthesize sn:32 <hh bd> sn
-            }
-            \break
-            \volta 12 {
-              <hh bd>8 hh16 \parenthesize sn hh bd <hh sn>8 hh16 sn <hh bd>8
-              <hho bd>8 hho16 \parenthesize sn hho bd <hho sn>8 <hho bd> <hho sn>
-            }
-          }
-        }
-      }
+      \verseOne
       \bar "|."
     }
   }
@@ -157,6 +166,10 @@
     \hspace #0
     { "Verse1" }
   }
+}
+
+\audioOnly {
+  \verseOne
 }
 
 \score {
