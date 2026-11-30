@@ -48,7 +48,7 @@ In progress, listed here until their pull request merges: none.
 | `lib/audio.ly` | Turns the scores of a song into one MIDI file |
 | `Makefile` | The build, locally and in CI |
 | `scripts/release-plan.py` | The plan: each chart's version tag and which charts to build |
-| `scripts/site-data.py` | Turns the PDFs of every chart into the site data of [charts.nedsi.io](https://charts.nedsi.io): page images, PDFs and `charts.json` |
+| `scripts/site-data.py` | Turns the PDFs and MP3s of every chart into the site data of [charts.nedsi.io](https://charts.nedsi.io): page images, PDFs, MP3s and `charts.json` |
 | `tests/` | Unit tests of both scripts |
 | `site-data.Dockerfile` | The data image `ghcr.io/ned-si/drum-charts`: the site data only, never run |
 | `.github/workflows/build.yaml` | The CI build, release and data image |
@@ -134,7 +134,8 @@ make clean
 ```
 
 `make site-data` needs every song committed: a chart's version tag comes
-from git. `make pdf` does not.
+from git. `make pdf` does not. It builds the MP3s too, so it needs
+FluidSynth, FFmpeg and the soundfont (`SOUNDFONT=...` on macOS).
 
 On Linux with `fluid-soundfont-gm` installed, `make` builds both with the
 default soundfont path.
@@ -185,9 +186,10 @@ The `build` workflow runs on every push to any branch:
    these tools. It fails if an MP3 is silent or a PDF has more than 3
    pages, and warns at 3 pages unless the song is marked long. It uploads
    the charts it built as the artifact `drum-charts-<sha>` (kept 7 days),
-   downloads the PDFs of the others from their releases, and
+   downloads the PDFs and MP3s of the others from their releases, and
    `scripts/site-data.py` builds the site data of every chart (`make
-   site-data` locally), uploaded as `site-data-<sha>`.
+   site-data` locally): the page images, the PDFs, each song's MP3 and
+   `charts.json`, uploaded as `site-data-<sha>`.
 2. `release`, on the head of `main` only: publishes a release per chart
    built, named by its version tag and holding its PDF and MP3 (the
    legend: its PDF). Its git tag points at the commit of the run, since
@@ -196,8 +198,8 @@ The `build` workflow runs on every push to any branch:
    a draft until its files are uploaded, then published as GitHub's
    Latest, so Latest is the chart version published
    last.
-3. `site-data`, on the head of `main` only: checks the PDFs of the site
-   data are the releases', and compares the site data with the files of
+3. `site-data`, on the head of `main` only: checks the PDFs and MP3s of
+   the site data are the releases', and compares the site data with the files of
    `ghcr.io/ned-si/drum-charts:main`. When they differ it publishes the
    site data as `ghcr.io/ned-si/drum-charts:<sha>` (linux/amd64 and
    linux/arm64, with a signed provenance and a cosign signature) and moves

@@ -37,7 +37,7 @@ build/%.mp3: build/%.wav
 
 # The site data of charts.nedsi.io from this build (CI uses the releases
 # of the charts it does not build). The version tags come from git.
-site-data: pdf
+site-data: pdf audio
 	rm -rf build/site-data
 	python3 scripts/release-plan.py build/plan.json
 	python3 scripts/site-data.py --plan build/plan.json build build/site-data

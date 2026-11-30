@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PDF = ROOT / "archive" / "pdf-stems-down" / "legend.pdf"
 SONG = '\\header {\n  title = "Artist"\n  subtitle = "Title"\n}\n'
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
+MP3 = b"ID3" + bytes(16)
 
 
 def entry(slug):
@@ -34,6 +35,7 @@ class SiteDataTest(unittest.TestCase):
     def song(self, slug):
         (self.dir / "songs" / ("%s.ly" % slug)).write_text(SONG, encoding="utf-8")
         shutil.copyfile(PDF, self.dir / "build" / ("%s.pdf" % slug))
+        (self.dir / "build" / ("%s.mp3" % slug)).write_bytes(MP3)
 
     def run_site_data(self, slugs):
         plan = {"charts": [entry(s) for s in slugs], "head": COMMIT}
@@ -60,6 +62,34 @@ class SiteDataTest(unittest.TestCase):
         res = self.run_site_data(["legend", "a-b", "charts"])
         self.assertFails(res, "::error file=songs/charts.ly::slug 'charts': "
                               "the prefix of the legacy release tags")
+
+    def test_mp3_copied(self):
+        res = self.run_site_data(["legend", "a-b"])
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertEqual((self.dir / "out" / "a-b.mp3").read_bytes(), MP3)
+        self.assertFalse((self.dir / "out" / "legend.mp3").exists())
+        manifest = json.loads((self.dir / "out" / "charts.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["schema"], 2)
+        self.assertNotIn("mp3", json.dumps(manifest))
+
+    def test_song_without_mp3_fails(self):
+        self.song("c-d")
+        (self.dir / "build" / "a-b.mp3").unlink()
+        (self.dir / "build" / "c-d.mp3").unlink()
+        res = self.run_site_data(["legend", "a-b", "c-d"])
+        self.assertFails(res, "::error file=songs/a-b.ly::")
+        self.assertIn("::error file=songs/c-d.ly::", res.stdout)
+        self.assertFalse((self.dir / "out" / "charts.json").exists())
+
+    def test_empty_mp3_fails(self):
+        (self.dir / "build" / "a-b.mp3").write_bytes(b"")
+        res = self.run_site_data(["legend", "a-b"])
+        self.assertFails(res, "::error file=songs/a-b.ly::a-b.mp3 is 0 bytes, allowed 1 to 16777216")
+
+    def test_slug_audio_refused(self):
+        self.song("audio")
+        res = self.run_site_data(["legend", "a-b", "audio"])
+        self.assertFails(res, "::error file=songs/audio.ly::slug 'audio'")
 
     # The site-data job compares page images with those of :main.
     def test_render_is_deterministic(self):
