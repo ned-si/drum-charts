@@ -13,7 +13,7 @@ between sections for the parts that come back.
 
 Read or download every chart at [charts.nedsi.io](https://charts.nedsi.io/).
 
-14 finished songs in `songs/`. The Releases link of a song lists every
+15 finished songs in `songs/`. The Releases link of a song lists every
 version of it, newest first, each with its PDF and MP3.
 
 | Title | Artist | Chart | PDF | Releases |
@@ -29,6 +29,7 @@ version of it, newest first, each with its PDF and MP3.
 | Killing In The Name | Rage Against The Machine | [`ratm-killing-in-the-name.ly`](songs/ratm-killing-in-the-name.ly) | [PDF](https://charts.nedsi.io/pdf/ratm-killing-in-the-name.pdf) | [Releases](https://github.com/ned-si/drum-charts/releases?q=ratm-killing-in-the-name&expanded=true) |
 | Toxicity | System Of A Down | [`soad-toxicity.ly`](songs/soad-toxicity.ly) | [PDF](https://charts.nedsi.io/pdf/soad-toxicity.pdf) | [Releases](https://github.com/ned-si/drum-charts/releases?q=soad-toxicity&expanded=true) |
 | Schism | Tool | [`tool-schism.ly`](songs/tool-schism.ly) | [PDF](https://charts.nedsi.io/pdf/tool-schism.pdf) | [Releases](https://github.com/ned-si/drum-charts/releases?q=tool-schism&expanded=true) |
+| The Pot | Tool | [`tool-the-pot.ly`](songs/tool-the-pot.ly) | [PDF](https://charts.nedsi.io/pdf/tool-the-pot.pdf) | [Releases](https://github.com/ned-si/drum-charts/releases?q=tool-the-pot&expanded=true) |
 | Fat Lip | Sum 41 | [`sum41-fat-lip.ly`](songs/sum41-fat-lip.ly) | [PDF](https://charts.nedsi.io/pdf/sum41-fat-lip.pdf) | [Releases](https://github.com/ned-si/drum-charts/releases?q=sum41-fat-lip&expanded=true) |
 | Until The World Goes Cold | Trivium | [`trivium-until-the-world-goes-cold.ly`](songs/trivium-until-the-world-goes-cold.ly) | [PDF](https://charts.nedsi.io/pdf/trivium-until-the-world-goes-cold.pdf) | [Releases](https://github.com/ned-si/drum-charts/releases?q=trivium-until-the-world-goes-cold&expanded=true) |
 | Petit Tom | Underschool Element | [`underschool-element-petit-tom.ly`](songs/underschool-element-petit-tom.ly) | [PDF](https://charts.nedsi.io/pdf/underschool-element-petit-tom.pdf) | [Releases](https://github.com/ned-si/drum-charts/releases?q=underschool-element-petit-tom&expanded=true) |
