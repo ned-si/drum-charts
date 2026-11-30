@@ -327,7 +327,7 @@ fiveB = \drummode {
       <>^\markup \bold "2×"
       <>_\markup "crash both times"
       \bar ".|:-|"
-      \repeat volta 2 { \verseA \verseOpen }
+      \repeat volta 2 { \verseA \verseB }
       \drummode {
         <cymc bd>8 hh16 bd <hh sn>8 <hho bd> <hh hhp>16 bd <hho bd>8 <hho sn>8
         hho16 bd
@@ -354,7 +354,7 @@ fiveB = \drummode {
       \numericTimeSignature
       \voiceOne
       <>^\markup \bold "2×"
-      <>_\markup "crash 1st time"
+      <>_\markup "crash both times"
       \bar ".|:-|"
       \repeat volta 2 {
         \chorusA
