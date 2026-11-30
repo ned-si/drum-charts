@@ -110,16 +110,19 @@ jobs:
             build/plan.json
           if-no-files-found: error
           retention-days: 7
+      # Every asset the plan names (a song's PDF and MP3, the legend's PDF).
       # Descriptor 3, so gh cannot read the list on its standard input.
-      - name: Fetch the other charts' PDFs from their releases
+      - name: Fetch the other charts' PDFs and MP3s from their releases
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          while IFS=$'\t' read -r tag slug <&3; do
-            gh release download "$tag" --pattern "$slug.pdf" --dir build
-          done 3< <(jq -r '.charts[] | select(.build | not) | [.tag, .slug] | @tsv' build/plan.json)
+          while IFS=$'\t' read -r tag assets <&3; do
+            args=()
+            for a in $assets; do args+=(--pattern "$a"); done
+            gh release download "$tag" "${args[@]}" --dir build
+          done 3< <(jq -r '.charts[] | select(.build | not) | [.tag, (.assets | join(" "))] | @tsv' build/plan.json)
       # On every branch, over every chart, so a bad header fails before main.
       - name: Build the site data
         run: python3 scripts/site-data.py --plan build/plan.json build build/site-data
@@ -230,7 +233,8 @@ jobs:
         with:
           name: site-data-${{ github.sha }}
           path: build/site-data
-      - name: Check the PDFs are the releases'
+      # A song's PDF and MP3, the legend's PDF; a missing file fails.
+      - name: Check the PDFs and MP3s are the releases'
         if: steps.head.outputs.head == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -238,16 +242,25 @@ jobs:
           set -euo pipefail
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases" > "$RUNNER_TEMP/releases.json"
           status=0
-          while IFS=$'\t' read -r slug tag <&3; do
-            want=$(jq -r --arg t "$tag" --arg n "$slug.pdf" \
-              '[.[][] | select(.tag_name == $t and .draft == false) | .assets[] | select(.name == $n) | .digest] | first // empty' \
-              "$RUNNER_TEMP/releases.json")
-            got="sha256:$(sha256sum "build/site-data/$slug.pdf" | cut -d' ' -f1)"
-            if [ "$got" != "$want" ]; then
-              echo "::error::$slug.pdf is $got, the release $tag has ${want:-no such asset}"
-              status=1
-            fi
-          done 3< <(jq -r '(.legend | ["legend", .release]), (.songs[] | [.slug, .release]) | @tsv' build/site-data/charts.json)
+          while IFS=$'\t' read -r slug tag kind <&3; do
+            names="$slug.pdf"
+            [ "$kind" = song ] && names="$names $slug.mp3"
+            for n in $names; do
+              want=$(jq -r --arg t "$tag" --arg n "$n" \
+                '[.[][] | select(.tag_name == $t and .draft == false) | .assets[] | select(.name == $n) | .digest] | first // empty' \
+                "$RUNNER_TEMP/releases.json")
+              if [ ! -f "build/site-data/$n" ]; then
+                echo "::error::$n is not in the site data"
+                status=1
+                continue
+              fi
+              got="sha256:$(sha256sum "build/site-data/$n" | cut -d' ' -f1)"
+              if [ "$got" != "$want" ]; then
+                echo "::error::$n is $got, the release $tag has ${want:-no such asset}"
+                status=1
+              fi
+            done
+          done 3< <(jq -r '(.legend | ["legend", .release, "legend"]), (.songs[] | [.slug, .release, "song"]) | @tsv' build/site-data/charts.json)
           exit "$status"
       # Every file is deterministic for the same releases, so equal files
       # mean nothing changed (a README push). The package is public.

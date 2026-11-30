@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Build the site data of charts.nedsi.io from the PDFs of every chart.
+"""Build the site data of charts.nedsi.io from the PDFs and MP3s of every chart.
 
-Usage: site-data.py --plan <plan.json> <pdf dir> <out dir>
+Usage: site-data.py --plan <plan.json> <build dir> <out dir>
 
-Writes <slug>.pdf, <slug>-<n>.svg (and legend.*) and charts.json to <out dir>.
+Writes <slug>.pdf, <slug>-<n>.svg, <slug>.mp3 (and legend.pdf, legend-<n>.svg,
+no MP3) and charts.json to <out dir>.
 The plan (scripts/release-plan.py) names each chart's release. The contract
 (slugs, header fields, SVG allow-list, manifest) is ned-si/homelab
 .kiro/specs/drum-charts-site/design.md#drum-charts-the-site-data, manifest
-schema 2 in .kiro/specs/drum-charts-per-song-releases/design.md; the homelab
-generator checks the same allow-list again.
+schema 2 in .kiro/specs/drum-charts-per-song-releases/design.md, the MP3s in
+.kiro/specs/drum-charts-site-audio/design.md; the homelab generator checks the
+same allow-list again.
 """
 
 import argparse
@@ -25,13 +27,15 @@ ROOT = Path(__file__).resolve().parent.parent
 
 SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 # Paths of the site a song must not shadow.
-RESERVED = {"fr", "pdf", "pages", "legend", "set-theme"}
+RESERVED = {"fr", "pdf", "pages", "audio", "legend", "set-theme"}
 COMMIT = re.compile(r"^[0-9a-f]{40}$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 HEADER_START = re.compile(r"^\s*\\header\s*\{\s*$")
 FIELD = re.compile(r'^\s*(title|subtitle)\s*=\s*"([^"\\]*)"\s*$', re.M)
 ANY_FIELD = re.compile(r"\b(title|subtitle)\s*=")
 MAX_PAGES = 3
+# The homelab generator's limit for one MP3.
+MAX_MP3 = 16 << 20
 # The homelab generator's rule for artist and title: no Cc, U+2028, U+2029.
 CONTROL = re.compile("[\x00-\x1f\x7f-\x9f\u2028\u2029]")
 
@@ -172,6 +176,16 @@ def render_pages(pdf, pages, out, base):
     shutil.copyfile(pdf, out / ("%s.pdf" % base))
 
 
+def copy_mp3(build, out, slug):
+    mp3 = build / ("%s.mp3" % slug)
+    if not mp3.is_file():
+        raise Invalid("%s is missing" % mp3)
+    size = mp3.stat().st_size
+    if not 1 <= size <= MAX_MP3:
+        raise Invalid("%s is %d bytes, allowed 1 to %d" % (mp3.name, size, MAX_MP3))
+    shutil.copyfile(mp3, out / mp3.name)
+
+
 def valid_date(text):
     if not isinstance(text, str) or not DATE.match(text):
         return False
@@ -251,6 +265,7 @@ def main():
             pdf = args.build / ("%s.pdf" % slug)
             pages = page_count(pdf)
             render_pages(pdf, pages, args.out, slug)
+            copy_mp3(args.build, args.out, slug)
         except Invalid as e:
             error(rel, e)
             continue
