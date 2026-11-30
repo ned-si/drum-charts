@@ -1,6 +1,13 @@
 \version "2.24.4"
 \include "definitions.ly"
 
+% lib/audio.ly plays every \score in the MP3. \audioOnly adds the parts
+% written as text to the MP3 only, so the PDF keeps its look.
+audioOnly =
+#(define-void-function (music) (ly:music?)
+   (if (not (null? (ly:parser-lookup 'audioScore)))
+       (add-score (ly:make-score music))))
+
 \layout{
   \set DrumStaff.drumStyleTable = #(alist->hash-table custom-notes)
 }
@@ -71,33 +78,35 @@
   }
 }
 
-\score {
-  \new DrumStaff {
-    \set DrumStaff.instrumentName = #"Chorus"
-    \new DrumVoice = "all" {
-      \numericTimeSignature
-      \voiceOne
-      \bar ".|:-|"
-      \repeat volta 4 {
-        \drummode {
-          <cymc bd>4 <cymc sn>8 bd <cymc bd>4 <cymc sn>8 bd
-          \alternative {
-            \volta 1,3 {
-              <cymc bd>4 <cymc sn>8 bd <cymc bd> <toml sn> bd <sn tomfh>
-            }
-            \volta 2 {
-              <cymc bd>8 sn16 sn sn sn <hho bd>8 <hho bd> sn16 sn toml toml tomfh tomfh
-            }
-            \volta 4 {
-              <cymc sn>8 bd <cymc bd> sn cymc bd <cymc sn> bd
-              <cymc bd>8 sn <cymc sn> bd <cymc sn> sn <cymc sn> bd
-            }
+chorus = \new DrumStaff {
+  \set DrumStaff.instrumentName = #"Chorus"
+  \new DrumVoice = "all" {
+    \numericTimeSignature
+    \voiceOne
+    \bar ".|:-|"
+    \repeat volta 4 {
+      \drummode {
+        <cymc bd>4 <cymc sn>8 bd <cymc bd>4 <cymc sn>8 bd
+        \alternative {
+          \volta 1,3 {
+            <cymc bd>4 <cymc sn>8 bd <cymc bd> <toml sn> bd <sn tomfh>
+          }
+          \volta 2 {
+            <cymc bd>8 sn16 sn sn sn <hho bd>8 <hho bd> sn16 sn toml toml tomfh tomfh
+          }
+          \volta 4 {
+            <cymc sn>8 bd <cymc bd> sn cymc bd <cymc sn> bd
+            <cymc bd>8 sn <cymc sn> bd <cymc sn> sn <cymc sn> bd
           }
         }
       }
-      \bar "|."
     }
+    \bar "|."
   }
+}
+
+\score {
+  \chorus
 }
 
 \score {
@@ -124,6 +133,17 @@
     { "Chorus" }
     \hspace #0
   }
+}
+
+\audioOnly {
+  \new DrumStaff \drummode {
+    \repeat unfold 7 {
+      <hh bd>8 <hh bd> <hh sn> hh <hh bd> <hh bd> <hh sn> hh
+    }
+    <hho bd>8 hho <hho bd> <cymc sn> hho hho <hho bd> hho
+    <hho bd>8 <cymc sn> <hho bd> hho hho sn16 sn toml toml tomfh tomfh
+  }
+  \chorus
 }
 
 \score {
@@ -171,6 +191,17 @@
   \bold {
     { "Chorus - 3 times (12 bars)" }
     \hspace #0
+  }
+}
+
+\audioOnly {
+  \new DrumStaff \drummode {
+    \repeat unfold 3 {
+      <cymc bd>4 <cymc sn>8 bd <cymc bd>4 <cymc sn>8 bd
+      <cymc bd>4 <cymc sn>8 bd <cymc bd> <toml sn> bd <sn tomfh>
+      <cymc bd>4 <cymc sn>8 bd <cymc bd>4 <cymc sn>8 bd
+      <cymc bd>8 sn16 sn sn sn <hho bd>8 <hho bd> sn16 sn toml toml tomfh tomfh
+    }
   }
 }
 
