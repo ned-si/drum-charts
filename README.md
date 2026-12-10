@@ -13,7 +13,7 @@ between sections for the parts that come back.
 
 Read or download every chart at [charts.nedsi.io](https://charts.nedsi.io/).
 
-15 finished songs in `songs/`. The Releases link of a song lists every
+16 finished songs in `songs/`. The Releases link of a song lists every
 version of it, newest first, each with its PDF and MP3.
 
 | Title | Artist | Chart | PDF | Releases |
@@ -26,6 +26,7 @@ version of it, newest first, each with its PDF and MP3.
 | One Step Closer | Linkin Park | [`linkin-park-one-step-closer.ly`](songs/linkin-park-one-step-closer.ly) | [PDF](https://charts.nedsi.io/pdf/linkin-park-one-step-closer.pdf) | [Releases](https://github.com/ned-si/drum-charts/releases?q=linkin-park-one-step-closer&expanded=true) |
 | Time Is Running Out | Muse | [`muse-time-is-running-out.ly`](songs/muse-time-is-running-out.ly) | [PDF](https://charts.nedsi.io/pdf/muse-time-is-running-out.pdf) | [Releases](https://github.com/ned-si/drum-charts/releases?q=muse-time-is-running-out&expanded=true) |
 | Last Resort | Papa Roach | [`papa-roach-last-resort.ly`](songs/papa-roach-last-resort.ly) | [PDF](https://charts.nedsi.io/pdf/papa-roach-last-resort.pdf) | [Releases](https://github.com/ned-si/drum-charts/releases?q=papa-roach-last-resort&expanded=true) |
+| Glitch | Parkway Drive | [`parkway-drive-glitch.ly`](songs/parkway-drive-glitch.ly) | [PDF](https://charts.nedsi.io/pdf/parkway-drive-glitch.pdf) | [Releases](https://github.com/ned-si/drum-charts/releases?q=parkway-drive-glitch&expanded=true) |
 | Killing In The Name | Rage Against The Machine | [`ratm-killing-in-the-name.ly`](songs/ratm-killing-in-the-name.ly) | [PDF](https://charts.nedsi.io/pdf/ratm-killing-in-the-name.pdf) | [Releases](https://github.com/ned-si/drum-charts/releases?q=ratm-killing-in-the-name&expanded=true) |
 | Toxicity | System Of A Down | [`soad-toxicity.ly`](songs/soad-toxicity.ly) | [PDF](https://charts.nedsi.io/pdf/soad-toxicity.pdf) | [Releases](https://github.com/ned-si/drum-charts/releases?q=soad-toxicity&expanded=true) |
 | Schism | Tool | [`tool-schism.ly`](songs/tool-schism.ly) | [PDF](https://charts.nedsi.io/pdf/tool-schism.pdf) | [Releases](https://github.com/ned-si/drum-charts/releases?q=tool-schism&expanded=true) |
